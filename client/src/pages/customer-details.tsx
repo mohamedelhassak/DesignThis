@@ -43,7 +43,9 @@ export default function CustomerDetails() {
       <Layout>
         <div className="text-center py-20">
           <h2 className="text-xl font-bold">Customer not found</h2>
-          <Link href="/customers"><Button variant="link">Go back</Button></Link>
+          <Button variant="link" asChild>
+            <Link href="/customers">Go back</Link>
+          </Button>
         </div>
       </Layout>
     );
@@ -86,11 +88,11 @@ export default function CustomerDetails() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex justify-between items-center mb-4">
-          <Link href="/customers">
-            <Button variant="ghost" className="pl-0 hover:bg-transparent hover:text-primary">
+          <Button variant="ghost" className="pl-0 hover:bg-transparent hover:text-primary" asChild>
+            <Link href="/customers">
               <ArrowLeft className="w-4 h-4 mr-2" /> Back to Customers
-            </Button>
-          </Link>
+            </Link>
+          </Button>
 
           <AlertDialog>
             <AlertDialogTrigger asChild>

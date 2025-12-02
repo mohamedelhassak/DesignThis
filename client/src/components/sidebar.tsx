@@ -95,19 +95,21 @@ export function Sidebar() {
         {navItems.map((item) => {
           const isActive = location === item.href || location.startsWith(`${item.href}/`);
           return (
-            <Link key={item.href} href={item.href}>
-              <a className={cn(
+            <Link 
+              key={item.href} 
+              href={item.href}
+              className={cn(
                 "flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium transition-colors relative group",
                 isActive 
                   ? "text-sidebar-primary-foreground shadow-sm" 
                   : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              )}>
-                {isActive && (
-                  <div className="absolute inset-0 bg-sidebar-primary rounded-md -z-10" />
-                )}
-                <item.icon className={cn("w-4 h-4", isActive ? "text-current" : "text-muted-foreground group-hover:text-current")} />
-                {item.label}
-              </a>
+              )}
+            >
+              {isActive && (
+                <div className="absolute inset-0 bg-sidebar-primary rounded-md -z-10" />
+              )}
+              <item.icon className={cn("w-4 h-4", isActive ? "text-current" : "text-muted-foreground group-hover:text-current")} />
+              {item.label}
             </Link>
           );
         })}

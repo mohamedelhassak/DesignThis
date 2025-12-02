@@ -58,12 +58,12 @@ export default function CustomerPortal() {
           </div>
           <div className="flex items-center gap-4">
             <span className="text-sm font-medium hidden sm:inline-block">Hello, {customer.name}</span>
-            <Link href="/portal-login">
-              <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/portal-login">
                 <LogOut className="w-4 h-4 mr-2" />
                 Exit
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </header>
