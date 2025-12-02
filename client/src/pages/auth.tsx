@@ -146,7 +146,7 @@ export default function AuthPage() {
                           <FormItem>
                             <div className="flex items-center justify-between">
                               <FormLabel>Password</FormLabel>
-                              <Button variant="link" className="px-0 font-normal text-xs h-auto" type="button">
+                              <Button variant="link" className="px-0 font-normal text-xs h-auto" type="button" onClick={() => setLocation('/forgot-password')}>
                                 Forgot password?
                               </Button>
                             </div>

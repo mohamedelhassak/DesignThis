@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useStore } from "@/lib/store";
 
 import AuthPage from "@/pages/auth";
+import ForgotPassword from "@/pages/forgot-password"; // Added import
 import Dashboard from "@/pages/dashboard";
 import Customers from "@/pages/customers";
 import CustomerDetails from "@/pages/customer-details";
@@ -24,6 +25,7 @@ function Router() {
     <Switch>
       {/* Public Routes */}
       <Route path="/auth" component={AuthPage} />
+      <Route path="/forgot-password" component={ForgotPassword} /> 
       <Route path="/portal-login" component={PortalLogin} />
       <Route path="/portal/:id" component={CustomerPortal} />
 

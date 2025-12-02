@@ -6,17 +6,34 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge"; // Added import
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { User, Store, Lock, Mail } from "lucide-react";
+import { User, Store, Lock, Mail, Store as StoreIcon } from "lucide-react";
+import { StoreModal } from "@/components/store-modal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function Settings() {
-  const { user, stores, activeStoreId, addStore } = useStore();
+  const { user, stores, activeStoreId, updateStore, deleteStore } = useStore();
   const { toast } = useToast();
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     toast({ title: "Profile Updated", description: "Your changes have been saved successfully." });
+  };
+
+  const handleDeleteStore = (id: string) => {
+    deleteStore(id);
+    toast({ title: "Store Deleted", description: "Store has been removed." });
   };
 
   return (
@@ -98,28 +115,50 @@ export default function Settings() {
             <CardContent>
                 <div className="space-y-4">
                     {stores.map(store => (
-                        <div key={store.id} className="flex items-center justify-between border p-4 rounded-lg">
+                        <div key={store.id} className="flex items-center justify-between border p-4 rounded-lg bg-card">
                             <div className="flex items-center gap-4">
                                 <div className="w-10 h-10 bg-primary/10 text-primary rounded-lg flex items-center justify-center">
-                                    <Store className="w-5 h-5" />
+                                    <StoreIcon className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h3 className="font-medium">{store.name}</h3>
-                                    <p className="text-sm text-muted-foreground">{store.address}</p>
+                                    <h3 className="font-medium flex items-center gap-2">
+                                      {store.name}
+                                      {activeStoreId === store.id && (
+                                          <Badge variant="secondary" className="text-[10px] h-5">Active</Badge>
+                                      )}
+                                    </h3>
+                                    <p className="text-sm text-muted-foreground">{store.address || "No address provided"}</p>
                                 </div>
                             </div>
                             <div className="flex gap-2">
-                                <Button variant="outline" size="sm">Edit</Button>
-                                {activeStoreId === store.id && (
-                                    <Badge>Active</Badge>
+                                <StoreModal storeId={store.id} />
+                                
+                                {stores.length > 1 && (
+                                  <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                      <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10">Delete</Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                      <AlertDialogHeader>
+                                        <AlertDialogTitle>Delete Store?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                          This will permanently delete "{store.name}" and all associated data. This action cannot be undone.
+                                        </AlertDialogDescription>
+                                      </AlertDialogHeader>
+                                      <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteStore(store.id)} className="bg-destructive text-destructive-foreground">
+                                          Delete
+                                        </AlertDialogAction>
+                                      </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                  </AlertDialog>
                                 )}
                             </div>
                         </div>
                     ))}
                     
-                    <Button className="w-full border-dashed border-2" variant="ghost">
-                        + Add New Store
-                    </Button>
+                    <StoreModal />
                 </div>
             </CardContent>
           </Card>

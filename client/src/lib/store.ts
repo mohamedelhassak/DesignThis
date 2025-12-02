@@ -72,6 +72,16 @@ export const useStore = create<StoreState>()(
         return { stores: [...state.stores, newStore] };
       }),
 
+      updateStore: (id, data) => set((state) => ({
+        stores: state.stores.map(s => s.id === id ? { ...s, ...data } : s)
+      })),
+
+      deleteStore: (id) => set((state) => ({
+        stores: state.stores.filter(s => s.id !== id),
+        // If active store is deleted, switch to another one or null
+        activeStoreId: state.activeStoreId === id ? (state.stores.find(s => s.id !== id)?.id || null) : state.activeStoreId
+      })),
+
       setActiveStore: (id) => set({ activeStoreId: id }),
 
       addCustomer: (customerData) => set((state) => {
@@ -86,6 +96,21 @@ export const useStore = create<StoreState>()(
       updateCustomer: (id, data) => set((state) => ({
         customers: state.customers.map(c => c.id === id ? { ...c, ...data } : c)
       })),
+
+      deleteCustomer: (id) => {
+        const state = get();
+        const customerPurchases = state.purchases.filter(p => p.customerId === id);
+        const hasUnpaid = customerPurchases.some(p => p.status !== 'paid');
+
+        if (hasUnpaid) {
+          return { success: false, error: "Cannot delete customer with outstanding debt." };
+        }
+
+        set({
+          customers: state.customers.filter(c => c.id !== id)
+        });
+        return { success: true };
+      },
 
       addPurchase: (purchaseData) => set((state) => {
         const newPurchase: Purchase = {

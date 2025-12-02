@@ -82,4 +82,11 @@ export interface StoreState {
   
   // Payment Logic
   makePayment: (customerId: string, amount: number, purchaseIds?: string[]) => string; // returns invoice ID
+
+  // Store Management
+  updateStore: (id: string, data: Partial<Store>) => void;
+  deleteStore: (id: string) => void;
+
+  // Customer Management
+  deleteCustomer: (id: string) => { success: boolean; error?: string };
 }

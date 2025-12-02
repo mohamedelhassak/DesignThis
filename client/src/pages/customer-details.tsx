@@ -1,4 +1,4 @@
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import { useStore } from "@/lib/store";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -7,20 +7,34 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AddPurchaseModal } from "@/components/add-purchase-modal";
 import { PaymentModal } from "@/components/payment-modal";
+import { InvoiceModal } from "@/components/invoice-modal";
 import { format } from "date-fns";
-import { ArrowLeft, Phone, StickyNote, Receipt } from "lucide-react";
+import { ArrowLeft, Phone, StickyNote, Receipt, Trash2, AlertTriangle } from "lucide-react";
 import { Link } from "wouter";
+import { useState } from "react";
+import { Invoice } from "@/lib/types";
+import { useToast } from "@/hooks/use-toast";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function CustomerDetails() {
   const [, params] = useRoute("/customers/:id");
-  const { customers, purchases, invoices, activeStoreId } = useStore();
+  const [, setLocation] = useLocation();
+  const { customers, purchases, invoices, activeStoreId, deleteCustomer } = useStore();
+  const { toast } = useToast();
   const id = params?.id;
+
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
 
   const customer = customers.find(c => c.id === id);
 
@@ -48,15 +62,65 @@ export default function CustomerDetails() {
 
   const totalDebt = activeDebts.reduce((sum, p) => sum + p.remainingAmount, 0);
 
+  const handleViewInvoice = (invoice: Invoice) => {
+    setSelectedInvoice(invoice);
+    setInvoiceModalOpen(true);
+  };
+
+  const handleDeleteCustomer = () => {
+    const result = deleteCustomer(customer.id);
+    if (result.success) {
+      toast({ title: "Customer Deleted", description: "Customer profile removed successfully." });
+      setLocation("/customers");
+    } else {
+      toast({ 
+        variant: "destructive", 
+        title: "Cannot Delete Customer", 
+        description: result.error 
+      });
+    }
+  };
+
   return (
     <Layout>
       {/* Header */}
       <div className="mb-8">
-        <Link href="/customers">
-          <Button variant="ghost" className="mb-4 pl-0 hover:bg-transparent hover:text-primary">
-            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Customers
-          </Button>
-        </Link>
+        <div className="flex justify-between items-center mb-4">
+          <Link href="/customers">
+            <Button variant="ghost" className="pl-0 hover:bg-transparent hover:text-primary">
+              <ArrowLeft className="w-4 h-4 mr-2" /> Back to Customers
+            </Button>
+          </Link>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete Customer
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete the customer profile.
+                  {totalDebt > 0 && (
+                    <div className="flex items-center gap-2 mt-4 p-3 bg-destructive/10 text-destructive rounded-md font-medium">
+                      <AlertTriangle className="w-4 h-4" />
+                      Warning: This customer has outstanding debt of ${totalDebt.toFixed(2)}. You cannot delete them until this is cleared.
+                    </div>
+                  )}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteCustomer} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={totalDebt > 0}>
+                  Delete Customer
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
         
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
@@ -143,42 +207,34 @@ export default function CustomerDetails() {
              <Card>
               <CardHeader>
                 <CardTitle>Payment Records (Invoices)</CardTitle>
+                <CardDescription>Click on a card to view full invoice details.</CardDescription>
               </CardHeader>
               <CardContent>
-                <Accordion type="single" collapsible className="w-full">
                   {customerInvoices.length === 0 ? (
                      <p className="text-muted-foreground text-sm">No payments recorded yet.</p>
                   ) : (
-                    customerInvoices.map(invoice => (
-                      <AccordionItem key={invoice.id} value={invoice.id}>
-                        <AccordionTrigger className="hover:no-underline">
-                          <div className="flex justify-between w-full pr-4">
-                            <div className="text-left">
-                              <p className="font-medium">Payment</p>
-                              <p className="text-xs text-muted-foreground">{format(new Date(invoice.date), 'MMM d, yyyy h:mm a')}</p>
-                            </div>
-                            <span className="font-bold text-emerald-600">+${invoice.paidAmount.toFixed(2)}</span>
+                    <div className="space-y-3">
+                      {customerInvoices.map(invoice => (
+                        <div 
+                          key={invoice.id} 
+                          onClick={() => handleViewInvoice(invoice)}
+                          className="flex justify-between items-center p-4 border rounded-lg cursor-pointer hover:bg-muted hover:border-primary/50 transition-all group"
+                        >
+                          <div className="text-left">
+                            <p className="font-medium group-hover:text-primary transition-colors">Payment</p>
+                            <p className="text-xs text-muted-foreground">{format(new Date(invoice.date), 'MMM d, yyyy h:mm a')}</p>
                           </div>
-                        </AccordionTrigger>
-                        <AccordionContent>
-                          <div className="bg-muted/30 p-3 rounded-md text-sm space-y-2">
-                            <p className="font-semibold text-xs text-muted-foreground uppercase tracking-wider">Applied To:</p>
-                            {invoice.items.map((item, idx) => (
-                              <div key={idx} className="flex justify-between border-b last:border-0 pb-1 last:pb-0">
-                                <span>{item.description}</span>
-                                <span>${item.paidAmount.toFixed(2)}</span>
-                              </div>
-                            ))}
-                            <div className="flex justify-between font-bold pt-2 border-t">
-                              <span>Total Paid</span>
-                              <span>${invoice.paidAmount.toFixed(2)}</span>
-                            </div>
+                          <div className="flex items-center gap-3">
+                             <div className="text-right">
+                               <p className="font-bold text-emerald-600">+${invoice.paidAmount.toFixed(2)}</p>
+                               <p className="text-[10px] text-muted-foreground">{invoice.items.length} items</p>
+                             </div>
+                             <Receipt className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))
+                        </div>
+                      ))}
+                    </div>
                   )}
-                </Accordion>
               </CardContent>
             </Card>
 
@@ -210,6 +266,12 @@ export default function CustomerDetails() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <InvoiceModal 
+        invoice={selectedInvoice} 
+        open={invoiceModalOpen} 
+        onOpenChange={setInvoiceModalOpen} 
+      />
     </Layout>
   );
 }
