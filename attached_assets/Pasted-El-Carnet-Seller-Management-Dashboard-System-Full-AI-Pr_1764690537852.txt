@@ -1,0 +1,236 @@
+El Carnet – Seller Management Dashboard System (Full AI Prompt)
+
+Create a full-stack web application called El Carnet, a comprehensive seller management dashboard enabling sellers to manage stores, customers, purchases, payments, and billing.
+Follow all requirements below.
+
+⸻
+
+🚀 1. Overview
+
+El Carnet is a multi-store seller dashboard that allows shop owners to manage customers, track purchases, record payments, and generate a clear history of debts and settlements.
+Customers can also access their own portal using a unique access code.
+
+⸻
+
+🔐 2. Authentication & Account Management
+
+2.1 Login & Registration
+	•	Email-based authentication
+	•	Password show/hide toggle in all password fields
+	•	Email verification required during signup
+	•	Login with secure sessions
+
+2.2 Forgot Password (Full Reset Process)
+
+Implement the full flow:
+	1.	User enters email
+	2.	System sends OTP verification code
+	3.	User enters OTP
+	4.	User sets a new password
+	5.	Redirect to login
+
+2.3 Profile Management (Seller/Admin)
+
+A profile page where the seller can update:
+
+Personal Information
+	•	Name
+	•	Phone number
+	•	Other profile data
+
+Login Information
+	•	Change Password
+	•	Requires old password
+	•	New password
+	•	Change Email
+	•	Enter new email
+	•	System sends verification code
+	•	Email updates only when code is validated
+
+⸻
+
+🏬 3. Store Management
+	•	Each seller can create and manage multiple stores
+	•	Each store has:
+	•	Name
+	•	Address (optional)
+	•	Settings section
+	•	Each customer belongs to one or multiple stores
+	•	Store switcher component for navigating between stores
+
+⸻
+
+👥 4. Customer Management
+	•	Create and edit customer profiles
+	•	Customer fields:
+	•	Name
+	•	Phone number
+	•	Optional notes
+	•	Unique customer access code (auto-generated)
+	•	Assign customer to one or multiple stores
+	•	If a customer has unpaid credit, they cannot be deleted
+
+⸻
+
+🧾 5. Purchase Tracking
+	•	Add new purchase for any customer
+	•	Purchase fields:
+	•	Description
+	•	Amount
+	•	Date
+	•	Store reference
+	•	Auto-sorted (newest first)
+
+Purchase Status Logic
+	•	Unpaid
+	•	Partial
+	•	Paid
+
+Partial Payment Logic
+
+When a customer pays partially:
+	•	Mark selected purchase(s) as “Paid”
+	•	Create a new unpaid purchase with the remaining balance
+
+⸻
+
+💰 6. Payment Processing
+
+6.1 Single Purchase Payment
+
+Customer pays an individual purchase—mark as Paid or Partial.
+
+6.2 Batch Payment
+
+Customer selects multiple purchases and pays once.
+Logic:
+	•	If amount covers all selected purchases → mark all Paid
+	•	If amount is less →
+	•	Mark selected purchases as Paid
+	•	Automatically create one new unpaid purchase containing the remaining balance
+
+6.3 Invoice Generation
+
+Every payment creates a stored invoice record containing:
+	•	Items included in payment
+	•	Amount paid per item
+	•	Total purchase value
+	•	Outstanding balance
+
+⸻
+
+🕘 7. Payment History & Billing UI
+
+7.1 History Cards
+
+Each payment appears as a collapsible card showing:
+	•	Payment date/time
+	•	Number of items
+	•	Total paid
+
+7.2 Invoice Popup Modal
+
+Clicking a history card opens a modal showing:
+	•	List of all items in the payment
+	•	Total price
+	•	Paid amount
+	•	Remaining amount
+	•	Payment breakdown per item
+	•	Status indicators (Paid, Partial)
+
+⸻
+
+🧑‍💻 8. Customer Portal
+
+Using the unique customer code, customers can:
+	•	View their purchases
+	•	View payments
+	•	See outstanding balances
+	•	Access their payment history
+
+⸻
+
+🎨 9. UI & UX Requirements
+	•	Modern dashboard layout
+	•	Responsive design
+	•	Smooth animations
+	•	Tabs:
+	•	Purchases & Debts
+	•	Payment History
+	•	Collapsible and expandable sections
+	•	Modals for:
+	•	Adding purchase
+	•	Adding payment
+	•	Viewing invoice
+	•	Light & Dark Mode toggle
+
+⸻
+
+🧩 10. Technical Stack
+
+Frontend
+	•	React + TypeScript
+	•	Routing: Wouter
+	•	State Management: Zustand (with localStorage persistence)
+	•	UI: Radix UI + Tailwind CSS
+	•	Forms: React Hook Form + Zod
+	•	Smooth transitions
+
+Backend
+	•	Database: PostgreSQL
+	•	ORM: Drizzle ORM
+	•	Ready for API integration (authentication, purchases, payments, invoices)
+
+⸻
+
+🗃️ 11. Data Model
+
+User (Seller/Admin)
+	•	id
+	•	name
+	•	email
+	•	phone
+	•	password
+	•	email_verified
+
+Store
+	•	id
+	•	userId
+	•	name
+
+Customer
+	•	id
+	•	name
+	•	phone
+	•	customerCode
+	•	storeIds[]
+	•	notes
+
+Purchase
+	•	id
+	•	customerId
+	•	storeId
+	•	description
+	•	amount
+	•	remainingAmount
+	•	status (unpaid, partial, paid)
+	•	date
+
+Invoice (Payment Record)
+	•	id
+	•	customerId
+	•	storeId
+	•	totalAmount
+	•	paidAmount
+	•	remainingAmount
+	•	date
+	•	items[] (list of purchase IDs + amount paid per purchase)
+
+⸻
+
+⚙️ 12. Key Business Logic Summary
+	•	Purchases automatically transition between unpaid → partial → paid
+	•	Partial payments generate new unpaid purchase for remaining balance
+	•	Each payment creates a detailed invoice
+	•	Payment history keeps a complete audit trail
+	•	Customer cannot be deleted until all debts are settled
